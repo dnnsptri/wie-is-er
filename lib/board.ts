@@ -35,8 +35,6 @@ const officeClock = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
-  hour: '2-digit',
-  hourCycle: 'h23',
 });
 
 export const fullDate = new Intl.DateTimeFormat('nl-NL', {
@@ -59,14 +57,13 @@ export function addDays(date: string, days: number) {
 export function calendar(now = new Date()) {
   const parts = Object.fromEntries(officeClock.formatToParts(now).map(({ type, value }) => [type, value]));
   const today = `${parts.year}-${parts.month}-${parts.day}`;
-  const boardDate = Number(parts.hour) >= 19 ? addDays(today, 1) : today;
   const days: Array<(typeof workdays)[number] & { date: string }> = [];
   for (let offset = 0; days.length < workdays.length; offset += 1) {
-    const date = addDays(boardDate, offset);
+    const date = addDays(today, offset);
     const weekday = workdays[dateAtUtc(date).getUTCDay() - 1];
     if (weekday) days.push({ ...weekday, date });
   }
-  return { today, boardDate, days };
+  return { today, boardDate: days[0].date, days };
 }
 
 export function canSelect(date: string, office: ReturnType<typeof calendar>) {
